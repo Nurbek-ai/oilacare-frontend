@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Huquqiy Ma'lumot</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --primary: #1C3FB7; 
+            --text-dark: #1E2335; 
+            --text-regular: #3A4259;
+            --text-muted: #6B728E; 
+            --accent: #E84545;
+        }
+        
+        body { 
+            font-family: 'Nunito', sans-serif; 
+            color: var(--text-dark); 
+            margin: 0; 
+            padding: 0; 
+            background: linear-gradient(-45deg, #e3ecfd, #ffffff, #d3e1fa, #f4f7fb);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        /* HEADER: Orqaga qaytish tugmasi va Sarlavha */
+        .article-header {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            padding: 15px 20px;
+            display: flex; align-items: center; gap: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .back-btn {
+            background: white; border: none; width: 40px; height: 40px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; color: var(--primary); box-shadow: 0 4px 10px rgba(0,0,0,0.05); cursor: pointer;
+        }
+        
+        .header-title { font-size: 16px; font-weight: 800; line-height: 1.2; }
+
+        .article-container { padding: 20px; padding-bottom: 50px; }
+
+        /* GLASS CARD (Shisha oynali bloklar) */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 20px; padding: 20px; margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.05);
+        }
+
+        .card-header {
+            font-size: 16px; font-weight: 800; color: var(--primary);
+            margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
+            border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 10px;
+        }
+
+        .card-header i { font-size: 22px; background: rgba(28, 63, 183, 0.1); padding: 5px; border-radius: 8px; }
+
+        /* Matn stillari */
+        p { margin: 0 0 12px 0; line-height: 1.6; font-size: 15px; color: var(--text-regular); font-weight: 600; }
+        ul, ol { margin: 0 0 15px 0; padding-left: 20px; }
+        li { margin-bottom: 8px; line-height: 1.5; font-size: 15px; color: var(--text-regular); font-weight: 600;}
+        strong { color: var(--text-dark); font-weight: 800; }
+
+        /* FAQ SEKSIYASI (Mutlaqo ajralib turadi) */
+        .faq-card {
+            background: linear-gradient(135deg, rgba(28, 63, 183, 0.05) 0%, rgba(28, 63, 183, 0.02) 100%);
+            border: 2px solid rgba(28, 63, 183, 0.15);
+            position: relative;
+        }
+        
+        .faq-header { color: var(--text-dark); border-bottom-color: rgba(28, 63, 183, 0.2); }
+        .faq-header i { background: var(--primary); color: white; }
+
+        .faq-item { margin-bottom: 15px; background: rgba(255,255,255,0.7); border-radius: 12px; padding: 15px; }
+        .faq-q { font-weight: 800; color: var(--primary); margin-bottom: 8px; font-size: 15px; line-height: 1.4; display: flex; gap: 8px;}
+        .faq-a { font-weight: 600; font-size: 14px; color: var(--text-regular); line-height: 1.6; }
+
+        /* Alerte / Info blocklar (Yashil/Qizil/Sariq ramkalar) */
+        .alert-block { padding: 15px; border-radius: 12px; margin-bottom: 15px; font-weight: 600; font-size: 14px;}
+        .alert-info { background: rgba(56, 178, 172, 0.1); border-left: 4px solid #38B2AC; }
+        .alert-warning { background: rgba(237, 137, 54, 0.1); border-left: 4px solid #ED8936; }
+        .alert-danger { background: rgba(229, 62, 62, 0.1); border-left: 4px solid #E53E3E; }
+    </style>
+</head>
+<body>
+
+    <header class="article-header">
+        <button class="back-btn" onclick="goBack()"><i class="ri-arrow-left-s-line"></i></button>
+        <div class="header-title" id="main_title">Ma'lumot yuklanmoqda...</div>
+    </header>
+
+    <div class="article-container" id="content_container">
+        <!-- Content JS orqali generatsiya qilinadi -->
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+
+        function goBack() {
+            if(tg.HapticFeedback) { tg.HapticFeedback.impactOccurred('light'); }
+            window.history.back();
+        }
+
+        // MA'LUMOTLAR BAZASI (HTML formatda)
+        const articles = {
+            "1_1": {
+                title: "Nikoh tuzish tartibi qanday?",
+                content: `
+                    <div class="glass-card">
+                        <div class="card-header"><i class="ri-pushpin-2-fill"></i> QONUNIY NIKOH NEGA MUHIM?</div>
+                        <p><strong>Qonuniy nikoh (FHDYo)</strong> — er va xotin hamda ularning boʻlajak farzandlari uchun mustahkam huquqiy poydevordir. U oilada har ikki tarafning huquq va masʼuliyatlarini aniq belgilab, oʻzaro ishonch va xotirjamlikni taʼminlaydi.</p>
+                        <p><strong>Rasmiy nikohning asosiy afzalliklari:</strong></p>
+                        <ul>
+                            <li><strong>Er va xotin uchun:</strong> Oʻzaro shaxsiy va mulkiy huquqlar, birgalikda orttirilgan mol-mulk daxlsizligi hamda ijtimoiy muhofaza qonun bilan kafolatlanadi.</li>
+                            <li><strong>Farzandlar uchun:</strong> Ularning tugʻilishi, ota-ona gʻamxoʻrligida boʻlishi, taʼminoti hamda ijtimoiy imtiyozlari davlat tomonidan toʻliq himoyalanadi.</li>
+                            <li><strong>Oila uchun:</strong> Kelajakdagi ehtimoliy tushunmovchiliklar, mol-mulk yoki maishiy nizoli holatlarda har ikkala tarafga adolatli huquqiy yechim beradi.</li>
+                        </ul>
+                        <div class="alert-block alert-danger">
+                            <i class="ri-error-warning-fill"></i> Diniy rasm-rusumlarga binoan tuzilgan nikoh (sharʼiy nikoh) huquqiy ahamiyatga ega emas (Oila kodeksi, 13-modda).
+                        </div>
+                    </div>
+
+                    <div class="glass-card">
+                        <div class="card-header"><i class="ri-list-check-2"></i> QONUNIY NIKOHDAN OʻTISH TARTIBI VA SHARTLARI</div>
+                        
+                        <p><strong>1. <i class="ri-user-star-line"></i> Nikoh yoshi va istisnolar (15-modda)</strong></p>
+                        <ul>
+                            <li><strong>Odatiy yosh:</strong> Erkaklar va ayollar uchun 18 yosh etib belgilangan.</li>
+                            <li><strong>Yoshni kamaytirish:</strong> Uzrli sabablar boʻlganda (homiladorlik, bola tugʻilishi, voyaga yetmagan shaxsning toʻla muomalaga layoqatli deb eʼlon qilinishi — emansipatsiya), tuman yoki shahar hokimi nikoh yoshini koʻpi bilan 1 yilga (17 yoshgacha) kamaytirishi mumkin.</li>
+                            <li><strong style="color:red;">Javobgarlik:</strong> Nikoh yoshiga yetmagan shaxs bilan nikoh munosabatlariga kirishish, uni erga berish/uylantirish yoki nikohga doir diniy marosimni amalga oshirish maʼmuriy va jinoiy javobgarlikka sabab boʻladi (MJtK 47³-modda, JK 125¹-modda).</li>
+                        </ul>
+
+                        <p><strong>2. <i class="ri-timer-line"></i> Nikoh tuzish muddati va joyi (13 va 212-moddalar)</strong></p>
+                        <ul>
+                            <li><strong>Odatiy muddat:</strong> Nikohlanuvchilar doimiy yoki vaqtincha turgan joyi boʻyicha FHDYo organiga ariza berganlaridan 1 oy oʻtgach, shaxsan ularning ishtiroki bilan qayd etiladi. (Arizani my.gov.uz orqali ham topshirish mumkin).</li>
+                            <li><strong>Tezlashtirilgan muddat:</strong> Uzrli sabablar boʻlganda 1 oy oʻtgunga qadar; alohida hollarda (homiladorlik, bola tugʻilishi, bir tarafning ogʻir kasalligi va boshqalar) nikoh ariza berilgan kunning oʻzidayoq tuzilishi mumkin.</li>
+                            <li><strong>Muddatni uzaytirish:</strong> Asosli sabablar boʻlganda taraflar arizasiga koʻra yoki FHDYo organi tashabbusi bilan kutish muddati 3 oyga uzaytirilishi mumkin.</li>
+                        </ul>
+
+                        <p><strong>3. <i class="ri-forbid-2-line"></i> Nikoh tuzishga monelik qiladigan holatlar (Taqiqlar) (16-modda)</strong></p>
+                        <p>Quyidagi holatlarda nikoh tuzishga yoʻl qoʻyilmaydi:</p>
+                        <ol>
+                            <li>Loaqal bittasi boshqa rasmiy roʻyxatga olingan nikohda turgan shaxslar oʻrtasida;</li>
+                            <li>Nasl-nasab shajarasi boʻyicha toʻgʻri tutashgan qarindoshlar, tugʻishgan va oʻgay aka-uka hamda opa-singillar, shuningdek farzandlikka oluvchilar bilan farzandlikka olinganlar oʻrtasida;</li>
+                            <li>Loaqal bittasi ruhiyat buzilishi (ruhiy kasalligi yoki aqli zaifligi) sababli sud tomonidan muomalaga layoqatsiz deb topilgan shaxslar oʻrtasida.</li>
+                        </ol>
+
+                        <p><strong>4. <i class="ri-stethoscope-line"></i> Tibbiy koʻrikdan oʻtish (17-modda)</strong></p>
+                        <ul>
+                            <li>Nikohlanuvchi shaxslar davlat sogʻliqni saqlash tizimi muassasalarida FHDYo bergan yoʻllanma asosida BEPUL tibbiy koʻrikdan oʻtadilar.</li>
+                            <li><strong>Istisno:</strong> Nikohlanuvchi shaxslar 50 yoshdan oshgan boʻlsa, shuningdek alohida hollarda (homiladorlik, kasallik va b.) tibbiy koʻrik faqat ularning roziligi bilan oʻtkaziladi.</li>
+                        </ul>
+
+                        <p><strong>5. <i class="ri-handshake-line"></i> Ixtiyoriylik va alohida holatlar (14 va 217-moddalar)</strong></p>
+                        <ul>
+                            <li><strong>Ixtiyoriylik:</strong> Nikoh tuzish uchun boʻlajak er-xotin oʻz roziligini erkin ifoda etishi kerak. Nikohga majbur qilish taqiqlanadi (JK 136-modda).</li>
+                            <li><strong>Alohida hollar:</strong> Tergov hibsxonalari va jazoni ijro etuvchi muassasalarda saqlanayotgan shaxslar bilan nikoh ushbu muassasa joylashgan yerdagi FHDYo organi orqali qayd etiladi.</li>
+                        </ul>
+
+                        <p><strong>6. <i class="ri-pass-valid-line"></i> Familiya tanlash va guvohnoma (20, 46, 214–215-moddalar)</strong></p>
+                        <ul>
+                            <li><strong>Familiya:</strong> Nikohdan oʻtishda er va xotin oʻz xohishi bilan umumiy familiya tanlaydi yoki har biri nikohgacha boʻlgan oʻz familiyasini saqlab qoladi.</li>
+                            <li><strong>Guvohnoma:</strong> Nikoh tuzilganlik qayd etilgach, er-xotinga rasmiy gerbli guvohnoma beriladi.</li>
+                            <li><strong>Nikohdan ajralganda:</strong> Sobiq er (xotin) oʻz familiyasida qolishga yoki nikohgacha boʻlgan familiyasiga qaytishga haqlidir. Ajrashgan shaxslarga takroriy nikoh guvohnomasi berilmaydi (faqat tegishli maʼlumotnoma beriladi).</li>
+                        </ul>
+                    </div>
+                `
+            },
+            
+            "1_2": {
+                title: "Nikoh shartnomasi",
+                content: `
+                    <div class="glass-card">
+                        <div class="card-header"><i class="ri-file-paper-2-line"></i> NIKOH SHARTNOMASI NEGA KERAK?</div>
+                        <p>Nikoh shartnomasi — bu er va xotinning nikoh davrida hamda nikohdan ajratilgan taqdirda ularning <strong>mulkiy huquq va majburiyatlarini</strong> belgilovchi rasmiy kelishuvdir.</p>
+                        <p>Ushbu shartnoma oilada moliyaviy shaffoflikni taʼminlaydi, er va xotinning moddiy huquqlarini teng muhofaza qiladi hamda kelajakda yuzaga kelishi mumkin boʻlgan mulkiy nizolarning oldini oladi.</p>
+                    </div>
+
+                    <div class="glass-card">
+                        <div class="card-header"><i class="ri-draft-line"></i> NIKOH SHARTNOMASINI TUZISH VA RASMIYLASHTIRISH</div>
+                        
+                        <p><strong>1. <i class="ri-quill-pen-line"></i> Tuzish vaqti va tartibi</strong></p>
+                        <ul>
+                            <li><strong>Qachon tuziladi?</strong> Nikoh shartnomasi nikoh davlat roʻyxatiga olinguniga qadar ham, nikohda boʻlgan davrda ham tuzilishi mumkin.</li>
+                            <li><strong>Kuchga kirishi:</strong> Nikoh roʻyxatga olingunga qadar tuzilgan shartnoma <strong>nikoh davlat roʻyxatiga olingan kundan boshlab</strong> kuchga kiradi.</li>
+                            <li><strong>Shakli:</strong> Nikoh shartnomasi albatta <strong>yozma shaklda tuziladi va notarial tartibda tasdiqlanishi</strong> lozim.</li>
+                        </ul>
+                        <div class="alert-block alert-info">
+                            <i class="ri-money-dollar-circle-fill"></i> MUHIM IMTIYOZ: Nikoh shartnomasini notarial tasdiqlashda DAVLAT BOJI UNDIRILMAYDI.
+                        </div>
+
+                        <p><strong>2. <i class="ri-article-line"></i> Nikoh shartnomasining mazmuni (Nimalarni belgilash MUMKIN?)</strong></p>
+                        <p>Er va xotin nikoh shartnomasiga koʻra birgalikdagi umumiy mulkning qonunda belgilangan tartibini oʻzgartirishga, yaʼni barcha mol-mulkka, uning ayrim turiga yoki har birining mulkiga nisbatan <strong>birgalikdagi, ulushli yoki alohida egalik qilish</strong> tartibini oʻrnatishga haqlidir.</p>
+                        <p>Shartnoma er-xotinning mavjud mol-mulkiga nisbatan ham, boʻlgʻusi (kelajakda orttiriladigan) mol-mulkiga nisbatan ham tuzilishi mumkin.</p>
+                        <p><strong>Shartnomada quyidagi qoidalar belgilanishi mumkin:</strong></p>
+                        <ul>
+                            <li>Oʻzaro moddiy taʼminot berish va oila xarajatlarini koʻtarish tartibi;</li>
+                            <li>Bir-birining daromadida ishtirok etish shartlari;</li>
+                            <li>Boshqa shaxslar bilan mulkiy shartnomalar tuzish va birgalikda tadbirkorlik faoliyati bilan shugʻullanish boʻyicha huquq va majburiyatlar;</li>
+                            <li>Nikohdan ajralganda er va xotindan har biriga beriladigan mulkni aniqlab olish;</li>
+                            <li>Er va xotinning mulkiy munosabatlariga oid boshqa qoidalar.</li>
+                        </ul>
+                        <p>Shartnomada nazarda tutilgan huquq va majburiyatlar muayyan muddat bilan cheklanishi yoki muayyan shart-sharoitning yuzaga kelishi yoxud kelmasligiga bogʻlab qoʻyilishi mumkin.</p>
+
+                        <p><strong>3. <i class="ri-prohibited-line"></i> Nikoh shartnomasiga nimalarni kiritish MUMKIN EMAS? (Taqiqlar)</strong></p>
+                        <p>Nikoh shartnomasida quyidagi qoidalarni nazarda tutish <strong>qonunan taqiqlanadi</strong> (bunday shartlar haqiqiy emas deb topiladi):</p>
+                        <ul>
+                            <li>Er-xotinning huquq layoqati yoki muomala layoqatini, shuningdek oʻz huquqlarini himoya qilish uchun <strong>sudga murojaat qilish huquqlarini</strong> cheklovchi qoidalar;</li>
+                            <li>Er-xotin oʻrtasidagi <strong>shaxsiy nomulkiy munosabatlarni</strong> hamda er-xotinning <strong>bolalarga nisbatan boʻlgan huquq va majburiyatlarini</strong> tartibga soluvchi qoidalar;</li>
+                            <li>Mehnatga layoqatsiz, taʼminot olishga muhtoj er yoki xotinning huquqini cheklovchi qoidalar;</li>
+                            <li>Er va xotindan birini oʻta noqulay holatga solib qoʻyuvchi yoxud oila qonunchiligi normalariga zid keluvchi boshqa shartlar.</li>
+                        </ul>
+
+                        <p><strong>4. <i class="ri-loop-right-line"></i> Oʻzgartirish, bekor qilish va kreditorlar huquqlari</strong></p>
+                        <ul>
+                            <li><strong>Kelishuv boʻyicha:</strong> Nikoh shartnomasi er-xotinning oʻzaro kelishuvi bilan istalgan vaqtda oʻzgartirilishi yoki bekor qilinishi mumkin.</li>
+                            <li><strong>Sud orqali:</strong> Shartnomani bajarishdan bir taraflama bosh tortishga yoʻl qoʻyilmaydi. Nizo yuzaga kelganda shartnoma er-xotindan birining talabi bilan <strong>fuqarolik ishlari boʻyicha sudning</strong> hal qiluv qarori bilan oʻzgartirilishi yoki bekor qilinishi mumkin.</li>
+                            <li><strong>Amal qilishining tugashi:</strong> Nikoh tugatilgan paytdan boshlab shartnomaning amal qilishi ham tugaydi (nikoh tugatilganidan keyingi davr uchun nazarda tutilgan majburiyatlar bundan mustasno).</li>
+                        </ul>
+                        <p><strong><i class="ri-bank-card-line"></i> Kreditorlarni xabardor qilish:</strong> Er (xotin) nikoh shartnomasi tuzayotgani, oʻzgartirayotgani yoki bekor qilayotgani haqida oʻz kreditorini (kreditorlarini) <strong>xabardor qilishi shart.</strong> Ushbu majburiyat bajarilmaganda, er yoki xotin shartnoma mazmunidan qatʼi nazar oʻz majburiyatlari boʻyicha javobgar boʻladi. Qarzdor er (xotin)ning kreditorlari sharoit keskin oʻzgargani tufayli shartnoma shartlarini oʻzgartirish yoki bekor qilishni talab qilishga haqlidir.</p>
+                    </div>
+                `
+            },
+
+            "1_3": {
+                title: "Bolaga aliment undirish tartibi va usullari",
+                content: `
+                    <div class="glass-card">
+                        <div class="card-header"><i class="ri-hand-coin-line"></i> VOYAGA YETMAGAN FARZANDLAR UCHUN ALIMENT UNDIRISH</div>
+                        <p>Oʻzbekiston Respublikasi Oila kodeksiga asosan, ota-ona oʻzining voyaga yetmagan bolalariga moddiy taʼminot berishi shart. Ota-onaning nikohdan ajrashishi yoki birga yashamasligi ularni farzand taʼminoti majburiyatidan ozod etmaydi.</p>
+                        <p><em>(Eslatma: Qonunchilikda nafaqat bolalar, balki mehnatga layoqatsiz ota-ona yoki yordamga muhtoj turmush oʻrtogʻi uchun ham aliment undirish huquqi mavjud. Ushbu boʻlimda aynan farzandlar ta'minoti uchun aliment undirish masalasi yoritilgan).</em></p>
+                        <p>Voyaga yetmagan bolalar uchun aliment undirishning <strong>ikkita qonuniy usuli</strong> mavjud:</p>
+                        
+                        <p><strong><i class="ri-handshake-line"></i> 1-USUL: Oʻzaro kelishuv asosida (Ixtiyoriy tartib)</strong></p>
+                        <p>Agar ota-ona farzand taʼminoti borasida oʻzaro kelishuvga erishsa, masala sud ishtirokisiz hal etilishi mumkin.</p>
+                        <ul>
+                            <li><strong>Qanday qilinadi?</strong> Ota va ona oʻrtasida notarial tartibda <strong>"Aliment toʻlash toʻgʻrisida kelishuv"</strong> tuziladi. Bu kelishuvda aliment miqdori, toʻlash usuli va muddatlari aniq belgilanadi.</li>
+                            <li><strong>Huquqiy kuchi:</strong> Ushbu notarial kelishuv sudning ijro varaqasi bilan teng kuchga ega. Agar aliment toʻlashi shart boʻlgan taraf oʻz majburiyatini bajarmasa, kelishuv asnosida toʻgʻridan-toʻgʻri Majburiy ijro byurosiga (MIB) murojaat qilish mumkin.</li>
+                        </ul>
+
+                        <p><strong><i class="ri-scales-3-line"></i> 2-USUL: Sud orqali undirish (Majburiy tartib)</strong></p>
+                        <p>Agar aliment toʻlash ixtiyoriy ravishda amalga oshirilmasa yoki miqdor borasida nizo boʻlsa, aliment sud orqali undiriladi. Fuqarolik protsessual qonunchiligida onalar (da'vogarlar) uchun quyidagi yengilliklar kafolatlangan:</p>
+                        <ul>
+                            <li><strong>Qaysi sudga murojaat qilinadi?</strong> Qoidaga koʻra, arizalar javobgar yashaydigan joydagi sudga beriladi. Biroq, qaramogʻida voyaga yetmagan bolasi boʻlgan daʼvogar ayol (ona) oʻz xohishiga koʻra ariza bilan <strong>oʻzi yashab turgan joydagi Fuqarolik ishlari boʻyicha sudga murojaat qilishga haqli</strong> (FPK 34-modda).</li>
+                            <li><strong>Davlat bojidan ozod etish:</strong> Aliment undirish toʻgʻrisidagi arizalar boʻyicha daʼvogarlar davlat bojini toʻlashdan toʻliq ozod qilinadi.</li>
+                            <li><strong>3 kunlik tezkor tartib (Sud buyrugʻi):</strong> Agar bolaning otasi kim ekanligi rasman hujjatlarda ko'rsatilgan bo'lsa va otalikni belgilash boʻyicha nizo boʻlmasa, sudga "Sud buyrugʻini berish toʻgʻrisida ariza" kiritiladi. Sudya ariza kelib tushgan kundan eʼtiboran <strong>3 kun ichida</strong> taraflarni sudga chaqirmasdan va sud muhokamasi oʻtkazmasdan turib aliment undirish haqida sud buyrugʻi chiqaradi (FPK 177-modda).</li>
+                            <li><strong>Darhol ijro etish:</strong> Aliment undirish toʻgʻrisidagi sud qarorlari va buyruqlari qonuniy kuchga kirishini kutib oʻtirmasdan darhol ijro etishga (MIBga) qaratiladi (FPK 266-modda).</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card">
+                        <div class="card-header"><i class="ri-pie-chart-2-line"></i> ALIMENT MIQDORI QANCHA BELGILANADI?</div>
+                        <p>Agar ota-ona oʻrtasida boshqacha kelishuv boʻlmasa, sud qonunga koʻra aliment toʻlovchining oylik ish haqi va barcha daromadlaridan quyidagi miqdorda aliment ushlab qoladi:</p>
+                        <ul>
+                            <li><i class="ri-parent-fill"></i> <strong>1 nafar bola uchun:</strong> Oylik daromadining <strong>1/4 qismi (25%)</strong></li>
+                            <li><i class="ri-parent-fill"></i><i class="ri-parent-fill"></i> <strong>2 nafar bola uchun:</strong> Oylik daromadining <strong>1/3 qismi (33%)</strong></li>
+                            <li><i class="ri-parent-fill"></i><i class="ri-parent-fill"></i><i class="ri-parent-fill"></i> <strong>3 va undan ortiq bola uchun:</strong> Oylik daromadining <strong>yarmi (50%)</strong></li>
+                        </ul>
+                        <div class="alert-block alert-warning">
+                            <i class="ri-shield-keyhole-line"></i> Eng kam miqdor kafolati: Har bir bola uchun undiriladigan aliment miqdori qonunchilikda belgilangan <strong>mehnatga haq toʻlash eng kam miqdorining 26,5 foizidan kam boʻlmasligi</strong> qatʼiy belgilab qoʻyilgan.
+                        </div>
+                    </div>
+
+                    <div class="glass-card faq-card">
+                        <div class="card-header faq-header"><i class="ri-question-answer-fill"></i> MUHIM SAVOLLAR VA JAVOBLAR</div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-q"><i class="ri-question-mark"></i> 1. Sobiq turmush o'rtog'im rasman hech qayerda ishlamasa, aliment qanday hisoblanadi?</div>
+                            <div class="faq-a"><strong>Javob:</strong> Agar aliment toʻlashi shart boʻlgan shaxs rasman ishlamasa yoki oʻz daromadini tasdiqlovchi hujjatlarni taqdim etmasa, aliment qarzining miqdori <strong>Oʻzbekiston Respublikasidagi oʻrtacha oylik ish haqi</strong> miqdoridan hisoblab chiqiladi.</div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-q"><i class="ri-question-mark"></i> 2. Oylik daromadi oʻzgaruvchan boʻlsa yoki tadbirkorlik qilsa-chi?</div>
+                            <div class="faq-a"><strong>Javob:</strong> Bunday hollarda oylik daromaddan ulush tarzida aliment undirish imkoniyati boʻlmasa, siz sudga daʼvo arizasi kiritib, alimentni foizda emas, balki har oy toʻlanadigan <strong>qatʼiy summada</strong> (muayyan pul miqdorida) belgilab berishni soʻrashga haqlisiz (Oila kodeksi 102-modda).</div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-q"><i class="ri-question-mark"></i> 3. Aliment qachondan boshlab hisoblanadi?</div>
+                            <div class="faq-a"><strong>Javob:</strong> Aliment sudga ariza bilan <strong>murojaat qilingan kundan boshlab</strong> hisoblanib, undiriladi. Agar da'vogar avval ham aliment olish choralarini koʻrganligi, lekin javobgar toʻlashdan boʻyin tovlaganligi sudda isbotlansa, sud oʻtgan <strong>3 yillik</strong> muddat uchun ham alimentni undirib berishi mumkin.</div>
+                        </div>
+                        
+                        <div class="alert-block alert-info mt-3" style="margin-top:15px;">
+                            <i class="ri-download-cloud-2-line"></i> Siz bizning bot orqali oʻzingizning yashash joyingizdagi sudga topshirish uchun tayyor "Aliment undirish boʻyicha sud buyrugʻini berish toʻgʻrisida ariza" namunasini yuklab olishingiz mumkin.
+                        </div>
+                    </div>
+                `
+            },
+
+            "1_4": {
+                title: "Bolaning yashash joyini belgilash",
+                content: `
+                    <div class="glass-card">
+                        <div class="card-header"><i class="ri-home-heart-line"></i> BOLANING YASHASH JOYINI BELGILASH TARTIBI</div>
+                        <p>Ota-ona ajrashganda yoki alohida yashaganda voyaga yetmagan bolaning qayerda va kim bilan yashashi quyidagi <strong>ikkita usuldan biri</strong> orqali belgilanadi:</p>
+                        
+                        <p><strong><i class="ri-handshake-line"></i> 1-USUL: Oʻzaro kelishuv asosida</strong></p>
+                        <p>Ota va ona bolaning kim bilan yashashini tinch yoʻl bilan, oʻzaro kelishib hal qilishlari mumkin. Bu eng maʼqul va bola ruhiyatiga shikast yetkazmaydigan usuldir. Agar shunday kelishuv boʻlsa, sud ajrim vaqtida shu kelishuvni tasdiqlab beradi.</p>
+
+                        <p><strong><i class="ri-scales-3-line"></i> 2-USUL: Sud orqali (Kelishmovchilik boʻlganda)</strong></p>
+                        <p>Agar ota va ona bolaning kim bilan qolishi borasida kelisha olmasa, bu nizo <strong>Fuqarolik ishlari boʻyicha sud</strong> tomonidan hal qilinadi. Bunda sud ota yoki onaning xohishini emas, balki <strong>faqatgina BOLANING ENG USTUN MANFAATLARINI</strong> hisobga oladi.</p>
+                    </div>
+
+                    <div class="glass-card">
+                        <div class="card-header"><i class="ri-search-eye-line"></i> SUD QAROR QABUL QILISHDAN OLDIN NIMALARGA EʼTIBOR BERADI?</div>
+                        <p>Sud bolani ota yoki onaga berishni hal qilishda Vasiylik va homiylik organlarining xulosasini oʻrganadi hamda quyidagi holatlarga eʼtibor qaratadi:</p>
+                        <ul>
+                            <li><strong>Bolaning yoshi:</strong> Goʻdak va yosh bolalar (ayniqsa, ona parvarishiga muhtoj boʻlganlar) odatda ona qaramogʻida qoldiriladi.</li>
+                            <li><strong>Bolaning mehr qoʻyganligi:</strong> Bola ota-onasining qaysi biriga, aka-uka yoki opa-singillariga qay darajada bogʻlanib qolganligi.</li>
+                            <li><strong>Ota-onaning axloqi va shaxsiy fazilatlari:</strong> Ota yoki onaning zararli odatlari yoʻqligi (ichkilikbozlik, giyohvandlik), turmush tarzi va xulq-atvori.</li>
+                            <li><strong>Yaratiladigan shart-sharoitlar:</strong> Ota-onaning ish tartibi (bolaga vaqt ajrata olishi), yashash sharoitlari va bolaning taʼlim-tarbiyasi uchun kim koʻproq imkoniyat yarata olishi.</li>
+                        </ul>
+
+                        <div class="alert-block alert-info">
+                            <strong style="color: #2C7A7B;"><i class="ri-women-line"></i> AYOLLAR UCHUN MUHIM ESLATMA (Moddiy ustunlik mifi)</strong><br>
+                            Koʻpincha ayollarda "Sobiq erimning daromadi koʻp, oʻzining shaxsiy uyi bor, menda esa hozircha barqaror ish va uy yoʻq, sud bolamni mendan tortib oladimi?" degan qoʻrquv boʻladi.<br><br>
+                            <strong>Huquqiy jihatdan bu xato!</strong> Otaning moddiy jihatdan ustunligi (boyligi yoki uyi borligi) bolani onadan olib qoʻyish uchun <strong>asosiy va yetarli sabab boʻla OLMAYDI.</strong> Sud uchun bolaning ota-onadan qaysi biriga ruhan yaqinligi va uning maʼnaviy xotirjamligi muhimroqdir. Ota baribir bolaga aliment (moddiy taʼminot) toʻlashi shart boʻladi.<br><br>
+                            Shuningdek, agar bola <strong>10 yoshga toʻlgan boʻlsa</strong>, sud uning oʻzidan ota yoki onaning qaysi biri bilan yashashni xohlashini soʻraydi va bolaning fikrini albatta hisobga oladi.
+                        </div>
+                    </div>
+
+                    <div class="glass-card faq-card">
+                        <div class="card-header faq-header"><i class="ri-question-answer-fill"></i> MUHIM SAVOLLAR VA JAVOBLAR</div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-q"><i class="ri-question-mark"></i> 1. Agar sud bolani men bilan qoldirgan bo'lsa, uni sobiq erimning ruxsatisiz chet elga (masalan, ishlash yoki yashash uchun) olib chiqa olamanmi?</div>
+                            <div class="faq-a"><strong>Javob:</strong> Yoʻq. Bola sizning qaramogʻingizda qoldirilgan boʻlsa ham, u voyaga yetmagan boʻlsa, Oʻzbekiston sarhadlaridan chetga olib chiqish uchun otaning <strong>notarial tasdiqlangan roziligi</strong> talab qilinadi. Agar ota asossiz ravishda rozilik berishdan bosh tortsa, siz bu masalani sud orqali hal qilishingiz va sud qarori bilan bolani olib chiqishingiz mumkin.</div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-q"><i class="ri-question-mark"></i> 2. Bolam men bilan yashaydi. Sobiq erim uni xohlagan vaqtida kelib ko'rib ketishiga yo'l qo'yishim shartmi?</div>
+                            <div class="faq-a"><strong>Javob:</strong> Qonunga ko'ra, boladan alohida yashayotgan ota (yoki ona) bola bilan koʻrishish va uning tarbiyasida ishtirok etish huquqiga ega. Siz bunga toʻsqinlik qilishga haqli emassiz. Biroq, bu "xohlagan vaqtida va xohlagancha" degani emas. Agar oʻzaro kelisha olmasangiz, sud yoki vasiylik organi otaning bola bilan <strong>koʻrishish tartibi va vaqtini</strong> (masalan, haftada 1 marta shanba kuni, 3 soatga) aniq belgilab beradi. Siz faqat shu belgilangan vaqtda ko'rsatishga majbursiz.</div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-q"><i class="ri-question-mark"></i> 3. Agar men boshqa turmushga chiqsam, sobiq erim "o'gay ota bilan yashamaydi" deb bolamni mendan tortib olishi mumkinmi?</div>
+                            <div class="faq-a"><strong>Javob:</strong> Yoʻq, onaning qayta turmush qurishi bolani undan olib qoʻyish uchun avtomatik tarzda asos boʻla olmaydi. Qonunchilikda "ona boshqa erga tegsa, bola otaga beriladi" degan qoida yoʻq. Agar yangi oilada bolaning hayoti, sogʻligʻi, ruhiyati va tarbiyasiga xavf tugʻilmasa, u onasi bilan yashashda davom etaveradi. Sobiq er faqatgina yangi muhit bolaga salbiy ta'sir qilayotganini aniq dalillar bilan isbotlay olsagina sudga murojaat qilishi mumkin.</div>
+                        </div>
+                    </div>
+                `
+            },
+
+            "1_5": {
+                title: "Bola bilan ko'rishish tartibi",
+                content: `
+                    <div class="glass-card">
+                        <div class="card-header"><i class="ri-parent-line"></i> BOLA BILAN KOʻRISHISH TARTIBINI BELGILASH</div>
+                        <p>Ota-onaning nikohdan ajrashishi yoki alohida yashashi ularning ota-onalik huquqlarini bekor qilmaydi. Oʻzbekiston Respublikasi Oila kodeksiga asosan, boladan alohida yashayotgan ota (yoki ona) bola bilan koʻrishish, uning tarbiyasida va taʼlim olishida ishtirok etish huquqiga ega.</p>
+                        <p>Ammo koʻp hollarda ota xohlagan vaqtida (masalan, kechasi yoki bola uxlayotganda) kelib, ona va bolaning xotirjamligini buzishi kelishmovchiliklarga sabab boʻladi. Buning oldini olish uchun <strong>bola bilan koʻrishish tartibi aniq belgilab olinishi</strong> zarur.</p>
+                        <p>Buning <strong>ikkita qonuniy usuli</strong> mavjud:</p>
+
+                        <p><strong><i class="ri-handshake-line"></i> 1-USUL: Oʻzaro kelishuv asosida</strong></p>
+                        <p>Ota-ona bolaning manfaatlari va kun tartibidan kelib chiqib, otaning qaysi kunlari va qancha vaqtga kelishini oʻzaro (yozma yoki ogʻzaki) kelishib olishlari mumkin. Agar oʻzaro tushunish boʻlsa, sudlashishga hojat qolmaydi.</p>
+
+                        <p><strong><i class="ri-scales-3-line"></i> 2-USUL: Sud orqali (Majburiy tartib)</strong></p>
+                        <p>Agar ota-ona oʻzaro kelisha olmasa (masalan, ota asossiz ravishda bolani koʻp vaqtga olib ketishni talab qilsa yoki ona bolani umuman koʻrsatishni xohlamasa), bu masala <strong>Fuqarolik ishlari boʻyicha sud</strong> yoki <strong>Vasiylik va homiylik organi</strong> tomonidan hal qilinadi.</p>
+                    </div>
+
+                    <div class="glass-card">
+                        <div class="card-header"><i class="ri-focus-3-line"></i> Sud koʻrishish tartibini belgilashda nimalarga eʼtibor beradi?</div>
+                        <p>Sud aniq grafik (masalan, haftaning har shanba kuni soat 10:00 dan 14:00 gacha) belgilashdan oldin quyidagilarni oʻrganadi:</p>
+                        <ul>
+                            <li>Bolaning yoshi va salomatligi (masalan, goʻdak boʻlsa);</li>
+                            <li>Bolaning kun tartibi (bogʻcha, maktab, toʻgaraklar vaqti);</li>
+                            <li>Otaning xulq-atvori (zararli odatlari bor-yoʻqligi) va ishlash jadvali;</li>
+                            <li>Bola kimga koʻproq bogʻlanib qolgani.</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card faq-card">
+                        <div class="card-header faq-header"><i class="ri-question-answer-fill"></i> MUHIM SAVOLLAR VA JAVOBLAR</div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-q"><i class="ri-question-mark"></i> 1. Sobiq erim aliment to'lamayapti. Shu sababni ro'kach qilib, bolani unga ko'rsatmaslikka haqqim bormi?</div>
+                            <div class="faq-a"><strong>Javob:</strong> Yoʻq, qonun boʻyicha haqqingiz yoʻq. Aliment toʻlash va bola bilan koʻrishish — bir-biriga bogʻliq boʻlmagan alohida huquq va majburiyatlardir. U aliment toʻlamagan taqdirda ham ota boʻlib qolaveradi va bolasini koʻrishga haqli. Alimentni undirish uchun esa siz sudga yoki MIBga murojaat qilishingiz kerak. Agar siz bolani koʻrsatishdan bosh tortsangiz, ota sudga berib, koʻrishish tartibini majburiy belgilatib olishi mumkin.</div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-q"><i class="ri-question-mark"></i> 2. Bolam hali juda kichkina (emizikli yoki 2-3 yosh). Sobiq erim uni o'zining uyiga olib ketishni yoki o'sha yerda yotib qolishini talab qilyapti. Sud shunga ruxsat beradimi?</div>
+                            <div class="faq-a"><strong>Javob:</strong> Odatda sudlar bolaning yoshi juda kichik boʻlsa (masalan, 3 yoshgacha boʻlgan ona parvarishiga muhtoj goʻdaklar), uni onasidan ajratib, boshqa joyga olib ketishga yoki tunab qolishga ruxsat bermaydi. Bunday hollarda sud otaga bolani <strong>faqat onasining ishtirokida va onasining yashash joyida</strong> muayyan soatlarda koʻrishishni belgilab beradi. Bola ulgʻaygachgina (maktab yoshiga yetganda), otasi u bilan boshqa joylarda aylanib kelishiga ruxsat berilishi mumkin.</div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-q"><i class="ri-question-mark"></i> 3. Sobiq erim kelganda janjal qiladi, spirtli ichimlik ichgan bo'ladi yoki bolamga salbiy (ruhiy) ta'sir ko'rsatadi. Nima qilsam bo'ladi?</div>
+                            <div class="faq-a"><strong>Javob:</strong> Qonunga koʻra, ota-onalik huquqini amalga oshirish bolaning jismoniy va ruhiy sogʻligʻiga, axloqiy kamolotiga zarar yetkazmasligi kerak. Agar otaning xulq-atvori bolaga yomon taʼsir qilayotgan boʻlsa, siz buni sudga (Vasiylik va homiylik organi orqali) maʼlum qilishingiz mumkin. Dalillar tasdiqlansa, sud otaning koʻrishish huquqini cheklab qoʻyishi, oʻta ogʻir hollarda esa ota-onalik huquqidan mahrum qilishgacha boʻlgan choralarni koʻrishi mumkin.</div>
+                        </div>
+                    </div>
+                `
+            },
+
+            "1_6": {
+                title: "Nikohdan ajrashish tartibi",
+                content: `
+                    <div class="glass-card">
+                        <div class="card-header"><i class="ri-scissors-cut-line"></i> NIKOHDAN AJRASHISH TARTIBI VA QOIDALARI</div>
+                        <p><em>(Oila va Fuqarolik protsessual kodekslari asosida)</em></p>
+                        <p>Qonunchilikka koʻra, nikohdan ajrashish jarayoni er-xotinning holati va oʻrtada voyaga yetmagan farzandlar bor-yoʻqligiga qarab <strong>ikkita davlat organi</strong> orqali amalga oshiriladi:</p>
+
+                        <p><strong><i class="ri-building-line"></i> 1-USUL: FHDYo (ZAGS) orqali ajrashish</strong> (Oila kodeksi 42, 43-moddalar)</p>
+                        <p>Agar er-xotinning <strong>oʻrtada voyaga yetmagan bolalari boʻlmasa</strong>, mol-mulk boʻyicha nizosi boʻlmasa va <strong>har ikkisi ham ajrashishga rozi boʻlsa</strong>, ular toʻgʻridan-toʻgʻri FHDYo boʻlimiga ariza berishadi va ariza berilgan kundan 1 oy oʻtgach ajratiladi.</p>
+                        <p>Shuningdek, oʻrtada bolalar borligidan qatʼi nazar, agar er (yoki xotin):</p>
+                        <ul>
+                            <li>Sud tomonidan bedarak yoʻqolgan deb topilgan boʻlsa;</li>
+                            <li>Ruhiy kasalligi sababli muomalaga layoqatsiz deb topilgan boʻlsa;</li>
+                            <li>Qilgan jinoyati uchun <strong>3 yildan kam boʻlmagan</strong> muddatga qamalgan boʻlsa, ayolning oʻzi yakka tartibda FHDYoga ariza berib ajrasha oladi.</li>
+                        </ul>
+
+                        <p><strong><i class="ri-scales-3-line"></i> 2-USUL: Sud orqali ajrashish</strong> (Oila kodeksi 40, 44-moddalar)</p>
+                        <p>Agar oʻrtada <strong>voyaga yetmagan bolalar boʻlsa</strong>, mol-mulkni boʻlish boʻyicha nizo boʻlsa yoki taraflardan biri (er yoki xotin) <strong>ajrashishga rozi boʻlmasa</strong>, nikohdan ajratish faqatgina <strong>Fuqarolik ishlari boʻyicha sud</strong> orqali amalga oshiriladi.</p>
+                    </div>
+
+                    <div class="glass-card">
+                        <div class="card-header"><i class="ri-shield-user-fill"></i> AYOLLAR (ONALAR) UCHUN MUHIM HIMOYA KAFOLATLARI</div>
+                        
+                        <ul>
+                            <li><strong><i class="ri-map-pin-line"></i> Qaysi sudga ariza beriladi?</strong> Qoidaga koʻra ariza javobgar (er) yashaydigan tuman sudiga beriladi. Lekin, agar ayolning qaramogʻida voyaga yetmagan bolasi boʻlsa yoki sogʻligʻi yomonligi sababli uzoqqa bora olmasa, u oʻziga qulay boʻlgan <strong>oʻzi yashab turgan joydagi sudga</strong> ariza topshirishga toʻliq haqli (FPK 34-modda).</li>
+                            <li style="margin-top:10px;"><strong><i class="ri-bear-smile-line"></i> Homiladorlik va chaqaloq davri himoyasi:</strong> Oila kodeksining 39-moddasiga koʻra, xotinining homiladorlik vaqtida va bola tugʻilganidan keyin <strong>1 yil mobaynida</strong> er xotinining roziligisiz nikohdan ajratish toʻgʻrisida sudga daʼvo qoʻzgʻatishga haqli emas! (Yaʼni, ayol xohlamasa, sud ishni koʻrmaydi).</li>
+                            <li style="margin-top:10px;"><strong><i class="ri-alarm-warning-line"></i> Zoʻravonlikka uchraganda yarashtirish muddati berilmaydi:</strong> Odatda sudlar oilani saqlab qolish uchun 6 oygacha yarashtirish muddati beradi. Lekin, Oila kodeksiga kiritilgan muhim oʻzgarishga koʻra (40-modda), agar ayol <strong>oilaviy (maishiy) zoʻravonlikdan jabrlangan boʻlsa</strong> va shuni talab qilsa, sud yarashish uchun muhlat tayinlamaydi va ishni tezroq hal qiladi.</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card faq-card">
+                        <div class="card-header faq-header"><i class="ri-question-answer-fill"></i> MUHIM SAVOLLAR VA JAVOBLAR</div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-q"><i class="ri-question-mark"></i> 1. Erim ajrashishga umuman rozi emas va "hech qachon javobingni bermayman" deyapti. Sud baribir bizni ajratadimi?</div>
+                            <div class="faq-a"><strong>Javob:</strong> Ha. "Javobini bermaslik" degan tushuncha qonunda yoʻq. Agar sud er-xotinning bundan buyon birgalikda yashashiga va oilani saqlab qolishga imkoniyat yoʻq deb topsa (Oila kodeksi 41-modda), er rozi boʻlmasa ham sud nikohni bekor qiladi. Buning uchun siz oilani tiklash imkonsizligini (nizolar, eʼtiborsizlik, alohida yashayotganingiz) tushuntirib berishingiz kerak.</div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-q"><i class="ri-question-mark"></i> 2. Ajrashish uchun ariza berish bilan birga aliment va mol-mulkni bo'lish masalasini ham bitta arizada yozsam bo'ladimi?</div>
+                            <div class="faq-a"><strong>Javob:</strong> Ha, Oila kodeksining 44-moddasiga koʻra sud nikohdan ajratish ishini koʻrayotganda bolalar kim bilan qolishi, aliment undirish va mol-mulkni boʻlish masalalarini ham birgalikda koʻrib chiqishi mumkin. Lekin amaliyotda alimentni alohida "Sud buyrugʻi" orqali 3 kunda tezkor undirib olish tavsiya etiladi. Mol-mulkni boʻlish esa uzoq vaqt va ekspertizalar talab qilgani uchun, uni ajrashgandan keyin alohida daʼvo sifatida kiritgan maʼqulroq.</div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-q"><i class="ri-question-mark"></i> 3. Sud ajrashish haqida qaror chiqardi, endi nima qilishim kerak? Pasportimdagi familiyamni o'zgartira olamanmi?</div>
+                            <div class="faq-a"><strong>Javob:</strong> Sudning hal qiluv qarori qonuniy kuchga kirgach (odatda 1 oydan keyin), siz ushbu qaror bilan oʻzingizning FHDYo boʻlimiga borasiz va "Nikohdan ajralganlik toʻgʻrisida guvohnoma" olasiz (Oila kodeksi 47-modda). Familiya masalasiga kelsak, agar siz ajrashish arizasida qizlik familiyangizga qaytishni soʻragan boʻlsangiz, sud qarorida bu koʻrsatiladi va siz bemalol oʻz familiyangizni qaytarib olishingiz mumkin (Oila kodeksi 46-modda).</div>
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const articleId = urlParams.get('id');
+
+        if (articles[articleId]) {
+            document.getElementById('main_title').innerText = articles[articleId].title;
+            document.getElementById('content_container').innerHTML = articles[articleId].content;
+        } else {
+            document.getElementById('main_title').innerText = "Ma'lumot topilmadi";
+            document.getElementById('content_container').innerHTML = `<div class="glass-card"><p>Bunday ma'lumot mavjud emas yoki ishlab chiqilmoqda.</p></div>`;
+        }
+    </script>
+</body>
+</html>
